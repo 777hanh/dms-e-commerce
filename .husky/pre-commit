@@ -1,0 +1,9 @@
+#!/bin/sh
+# Husky pre-commit hook
+
+# Format and lint staged files
+#pnpm exec prettier --write --ignore-unknown $(git diff --cached --name-only --diff-filter=ACMR)
+#pnpm exec eslint --fix $(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(vue|js|ts|mjs|cjs)$')
+#
+## Add formatted files back to staging
+#git add $(git diff --cached --name-only --diff-filter=ACMR)
