@@ -73,3 +73,27 @@ bun run preview
 ```
 
 Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+
+## Build
+
+### SSG - Static Site Generation
+
+```bash
+# Build the application
+npx nuxi generate
+
+# Preview the application
+npm run serve -s .output/public -l 3000
+```
+
+---
+
+### Node.js Server hoặc Docker
+
+```bash
+# Build the application
+npm run build
+
+# Run the application
+node .output/server/index.mjs
+```

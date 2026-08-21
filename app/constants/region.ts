@@ -1,0 +1,165 @@
+interface IRegion {
+	id: number;
+	zip: string | null;
+	lat: number;
+	lng: number;
+	url: string;
+	name: string;
+}
+
+/** Load region default **/
+export const listRegion: Record<string, IRegion> = {
+	VietNam: {
+		id: 0,
+		zip: null,
+		lat: 15.5595444,
+		lng: 110.4345703,
+		url: 'viet-nam',
+		name: 'Việt Nam',
+	},
+	HoChiMinh: {
+		id: 1,
+		zip: null,
+		lat: 10.7941878,
+		lng: 106.6724396,
+		url: 'ho-chi-minh',
+		name: 'Hồ Chí Minh',
+	},
+	CanTho: {
+		id: 2,
+		zip: null,
+		lat: 10.1344965,
+		lng: 105.534668,
+		url: 'can-tho',
+		name: 'Cần Thơ',
+	},
+	LongAn: {
+		id: 3,
+		zip: null,
+		lat: 10.7645085,
+		lng: 106.1512756,
+		url: 'long-an',
+		name: 'Long An',
+	},
+	HauGiang: {
+		id: 4,
+		zip: null,
+		lat: 9.7909411,
+		lng: 105.6335449,
+		url: 'hau-giang',
+		name: 'Hậu Giang',
+	},
+	NhaTrang: {
+		id: 5,
+		zip: null,
+		lat: 12.421451,
+		lng: 109.037072,
+		url: 'nha-trang',
+		name: 'Nha Trang',
+	},
+	PhuYen: {
+		id: 6,
+		zip: null,
+		lat: 13.2013,
+		lng: 109.1696,
+		url: 'phu-yen',
+		name: 'Phú Yên',
+	},
+	PhuTho: {
+		id: 7,
+		zip: null,
+		lat: 21.3188,
+		lng: 105.135,
+		url: 'phu-tho',
+		name: 'Phú Thọ',
+	},
+	ThanhHoa: {
+		id: 8,
+		zip: null,
+		lat: 19.8136326,
+		lng: 105.7653916,
+		url: 'thanh-hoa',
+		name: 'Thanh Hóa',
+	},
+	QuangNinh: {
+		id: 9,
+		zip: null,
+		lat: 21.0800153,
+		lng: 107.3007202,
+		url: 'quang-ninh',
+		name: 'Quảng Ninh',
+	},
+	NinhBinh: {
+		id: 10,
+		zip: null,
+		lat: 20.1813,
+		lng: 105.9686,
+		url: 'ninh-binh',
+		name: 'Ninh Bình',
+	},
+	DakNong: {
+		id: 11,
+		zip: null,
+		lat: 12.1313061,
+		lng: 107.7326202,
+		url: 'dak-nong',
+		name: 'Đắk Nông',
+	},
+	HaNoi: {
+		id: 12,
+		zip: null,
+		lat: 20.9755,
+		lng: 105.6528,
+		url: 'dak-nong',
+		name: 'Đắk Nông',
+	},
+	NinhThuan: {
+		id: 13,
+		zip: null,
+		lat: 11.7584702,
+		lng: 108.9280701,
+		url: 'ninh-thuan',
+		name: 'Ninh Thuận',
+	},
+	Vinh: {
+		id: 14,
+		zip: null,
+		lat: 18.787203,
+		lng: 105.605202,
+		url: 'vinh',
+		name: 'Vinh',
+	},
+	CaMau: {
+		id: 15,
+		zip: null,
+		lat: 9.176205,
+		lng: 105.150862,
+		url: 'ca-mau',
+		name: 'Cà Mau',
+	},
+	Sapporo: {
+		id: 16,
+		zip: null,
+		lat: 42.9857,
+		lng: 141.248,
+		url: 'sapporo',
+		name: 'Sapporo',
+	},
+	DaNang: {
+		id: 17,
+		zip: null,
+		lat: 16.0544,
+		lng: 108.2022,
+		url: 'da-nang',
+		name: 'Đà Nẵng',
+	},
+	// Q.Ninh Kiều-Cần Thơ
+	QNinhKieu: {
+		id: 18,
+		zip: null,
+		lat: 10.032970773358805,
+		lng: 105.7880755862751,
+		url: 'q-ninh-kieu',
+		name: 'Quận Ninh Kiều',
+	},
+};

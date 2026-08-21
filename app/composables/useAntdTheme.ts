@@ -1,6 +1,6 @@
 import type { ThemeConfig } from 'ant-design-vue/es/config-provider/context';
 import { theme } from 'ant-design-vue';
-import { computed } from 'vue';
+import { computed, type ComputedRef } from 'vue';
 import { useCssVariables } from './useCssVariables';
 import { useDarkMode } from './useDarkMode';
 
@@ -31,188 +31,202 @@ import { useDarkMode } from './useDarkMode';
  * </template>
  * ```
  */
-export function useAntdTheme() {
-  // Get reactive CSS variables from :root
-  const colors = useCssVariables();
+export function useAntdTheme(): {
+	antdTheme: ComputedRef<ThemeConfig>;
+	themeProviderKey: ComputedRef<string>;
+} {
+	// Get reactive CSS variables from :root
+	const colors = useCssVariables();
+	// Get dark mode state
+	const { isDark } = useDarkMode();
 
-  // Get dark mode state
-  const { isDark } = useDarkMode();
+	// Create computed theme configuration that updates when CSS variables change or dark mode toggles
+	const antdTheme = computed<ThemeConfig>(() => {
+		const getCol = (refVar: any, lightVal: string, darkVal: string) => {
+			// Nếu client đã mount thì lấy giá trị từ refVar
+			// Nếu chưa mount thì lấy fallback dựa vào isDark để lúc SSR tránh hydration mismatch
 
-  // Create computed theme configuration that updates when CSS variables change or dark mode toggles
-  const antdTheme = computed<ThemeConfig>(() => ({
-    // Apply dark algorithm when in dark mode, default algorithm for light mode
-    // Note: Using defaultAlgorithm instead of compactAlgorithm for better light mode consistency
-    algorithm: isDark.value ? theme.darkAlgorithm : theme.defaultAlgorithm,
+			return refVar.value ? refVar.value : isDark.value ? darkVal : lightVal;
+		};
 
-    token: {
-      // Primary Colors - Using Blue-600 as primary brand color
-      colorPrimary: colors.primaryBlue600.value || '#2563eb',
-      colorPrimaryBg: colors.primaryBlue50.value || '#eff6ff',
-      colorPrimaryBgHover: colors.primaryBlue100.value || '#dbeafe',
-      colorPrimaryBorder: colors.primaryBlue300.value || '#93c5fd',
-      colorPrimaryBorderHover: colors.primaryBlue400.value || '#60a5fa',
-      colorPrimaryHover: colors.primaryBlue500.value || '#3b82f6',
-      colorPrimaryActive: colors.primaryBlue700.value || '#1d4ed8',
-      colorPrimaryTextHover: colors.primaryBlue500.value || '#3b82f6',
-      colorPrimaryText: colors.primaryBlue600.value || '#2563eb',
-      colorPrimaryTextActive: colors.primaryBlue700.value || '#1d4ed8',
+		return {
+			// Apply dark algorithm when in dark mode, default algorithm for light mode
+			// Note: Using defaultAlgorithm instead of compactAlgorithm for better light mode consistency
+			algorithm: isDark.value ? theme.darkAlgorithm : theme.defaultAlgorithm,
 
-      // Success Colors - Using Green scale
-      colorSuccess: colors.primaryGreen600.value || '#16a34a',
-      colorSuccessBg: colors.primaryGreen50.value || '#f0fdf4',
-      colorSuccessBgHover: colors.primaryGreen100.value || '#dcfce7',
-      colorSuccessBorder: colors.primaryGreen300.value || '#86efac',
-      colorSuccessBorderHover: colors.primaryGreen400.value || '#4ade80',
-      colorSuccessHover: colors.primaryGreen500.value || '#22c55e',
-      colorSuccessActive: colors.primaryGreen700.value || '#15803d',
-      colorSuccessTextHover: colors.primaryGreen500.value || '#22c55e',
-      colorSuccessText: colors.primaryGreen600.value || '#16a34a',
-      colorSuccessTextActive: colors.primaryGreen700.value || '#15803d',
+			token: {
+				// Primary Colors - Using Blue-600 as primary brand color
+				colorPrimary: getCol(colors.primaryBlue600, '#2563eb', '#60a5fa'),
+				colorPrimaryBg: getCol(colors.primaryBlue50, '#eff6ff', '#172554'),
+				colorPrimaryBgHover: getCol(colors.primaryBlue100, '#dbeafe', '#1e3a8a'),
+				colorPrimaryBorder: getCol(colors.primaryBlue300, '#93c5fd', '#1d4ed8'),
+				colorPrimaryBorderHover: getCol(colors.primaryBlue400, '#60a5fa', '#2563eb'),
+				colorPrimaryHover: getCol(colors.primaryBlue500, '#3b82f6', '#3b82f6'),
+				colorPrimaryActive: getCol(colors.primaryBlue700, '#1d4ed8', '#93c5fd'),
+				colorPrimaryTextHover: getCol(colors.primaryBlue500, '#3b82f6', '#3b82f6'),
+				colorPrimaryText: getCol(colors.primaryBlue600, '#2563eb', '#60a5fa'),
+				colorPrimaryTextActive: getCol(colors.primaryBlue700, '#1d4ed8', '#93c5fd'),
 
-      // Warning Colors - Using Orange scale
-      colorWarning: colors.primaryOrange600.value || '#d97706',
-      colorWarningBg: colors.primaryOrange50.value || '#fffbeb',
-      colorWarningBgHover: colors.primaryOrange100.value || '#fef3c7',
-      colorWarningBorder: colors.primaryOrange300.value || '#fcd34d',
-      colorWarningBorderHover: colors.primaryOrange400.value || '#fbbf24',
-      colorWarningHover: colors.primaryOrange500.value || '#f59e0b',
-      colorWarningActive: colors.primaryOrange700.value || '#b45309',
-      colorWarningTextHover: colors.primaryOrange500.value || '#f59e0b',
-      colorWarningText: colors.primaryOrange600.value || '#d97706',
-      colorWarningTextActive: colors.primaryOrange700.value || '#b45309',
+				// Success Colors - Using Green scale
+				colorSuccess: getCol(colors.primaryGreen600, '#16a34a', '#4ade80'),
+				colorSuccessBg: getCol(colors.primaryGreen50, '#f0fdf4', '#052e16'),
+				colorSuccessBgHover: getCol(colors.primaryGreen100, '#dcfce7', '#14532d'),
+				colorSuccessBorder: getCol(colors.primaryGreen300, '#86efac', '#15803d'),
+				colorSuccessBorderHover: getCol(colors.primaryGreen400, '#4ade80', '#16a34a'),
+				colorSuccessHover: getCol(colors.primaryGreen500, '#22c55e', '#22c55e'),
+				colorSuccessActive: getCol(colors.primaryGreen700, '#15803d', '#86efac'),
+				colorSuccessTextHover: getCol(colors.primaryGreen500, '#22c55e', '#22c55e'),
+				colorSuccessText: getCol(colors.primaryGreen600, '#16a34a', '#4ade80'),
+				colorSuccessTextActive: getCol(colors.primaryGreen700, '#15803d', '#86efac'),
 
-      // Error Colors - Using Red scale
-      colorError: colors.primaryRed600.value || '#dc2626',
-      colorErrorBg: colors.primaryRed50.value || '#fef2f2',
-      colorErrorBgHover: colors.primaryRed100.value || '#fee2e2',
-      colorErrorBorder: colors.primaryRed300.value || '#fca5a5',
-      colorErrorBorderHover: colors.primaryRed400.value || '#f87171',
-      colorErrorHover: colors.primaryRed500.value || '#ef4444',
-      colorErrorActive: colors.primaryRed700.value || '#b91c1c',
-      colorErrorTextHover: colors.primaryRed500.value || '#ef4444',
-      colorErrorText: colors.primaryRed600.value || '#dc2626',
-      colorErrorTextActive: colors.primaryRed700.value || '#b91c1c',
+				// Warning Colors - Using Orange scale
+				colorWarning: getCol(colors.primaryOrange600, '#d97706', '#fbbf24'),
+				colorWarningBg: getCol(colors.primaryOrange50, '#fffbeb', '#451a03'),
+				colorWarningBgHover: getCol(colors.primaryOrange100, '#fef3c7', '#78350f'),
+				colorWarningBorder: getCol(colors.primaryOrange300, '#fcd34d', '#b45309'),
+				colorWarningBorderHover: getCol(colors.primaryOrange400, '#fbbf24', '#d97706'),
+				colorWarningHover: getCol(colors.primaryOrange500, '#f59e0b', '#f59e0b'),
+				colorWarningActive: getCol(colors.primaryOrange700, '#b45309', '#fcd34d'),
+				colorWarningTextHover: getCol(colors.primaryOrange500, '#f59e0b', '#f59e0b'),
+				colorWarningText: getCol(colors.primaryOrange600, '#d97706', '#fbbf24'),
+				colorWarningTextActive: getCol(colors.primaryOrange700, '#b45309', '#fcd34d'),
 
-      // Info Colors - Using Cyan scale
-      colorInfo: colors.secondaryCyan600.value || '#0891b2',
-      colorInfoBg: colors.secondaryCyan50.value || '#ecfeff',
-      colorInfoBgHover: colors.secondaryCyan100.value || '#cffafe',
-      colorInfoBorder: colors.secondaryCyan300.value || '#67e8f9',
-      colorInfoBorderHover: colors.secondaryCyan400.value || '#22d3ee',
-      colorInfoHover: colors.secondaryCyan500.value || '#06b6d4',
-      colorInfoActive: colors.secondaryCyan700.value || '#0e7490',
-      colorInfoTextHover: colors.secondaryCyan500.value || '#06b6d4',
-      colorInfoText: colors.secondaryCyan600.value || '#0891b2',
-      colorInfoTextActive: colors.secondaryCyan700.value || '#0e7490',
+				// Error Colors - Using Red scale
+				colorError: getCol(colors.primaryRed600, '#dc2626', '#f87171'),
+				colorErrorBg: getCol(colors.primaryRed50, '#fef2f2', '#450a0a'),
+				colorErrorBgHover: getCol(colors.primaryRed100, '#fee2e2', '#7f1d1d'),
+				colorErrorBorder: getCol(colors.primaryRed300, '#fca5a5', '#b91c1c'),
+				colorErrorBorderHover: getCol(colors.primaryRed400, '#f87171', '#dc2626'),
+				colorErrorHover: getCol(colors.primaryRed500, '#ef4444', '#ef4444'),
+				colorErrorActive: getCol(colors.primaryRed700, '#b91c1c', '#fca5a5'),
+				colorErrorTextHover: getCol(colors.primaryRed500, '#ef4444', '#ef4444'),
+				colorErrorText: getCol(colors.primaryRed600, '#dc2626', '#f87171'),
+				colorErrorTextActive: getCol(colors.primaryRed700, '#b91c1c', '#fca5a5'),
 
-      // Link Colors
-      colorLink: colors.primaryBlue600.value || '#2563eb',
-      colorLinkHover: colors.primaryBlue500.value || '#3b82f6',
-      colorLinkActive: colors.primaryBlue700.value || '#1d4ed8',
+				// Info Colors - Using Cyan scale
+				colorInfo: getCol(colors.secondaryCyan600, '#0891b2', '#22d3ee'),
+				colorInfoBg: getCol(colors.secondaryCyan50, '#ecfeff', '#083344'),
+				colorInfoBgHover: getCol(colors.secondaryCyan100, '#cffafe', '#164e63'),
+				colorInfoBorder: getCol(colors.secondaryCyan300, '#67e8f9', '#0e7490'),
+				colorInfoBorderHover: getCol(colors.secondaryCyan400, '#22d3ee', '#0891b2'),
+				colorInfoHover: getCol(colors.secondaryCyan500, '#06b6d4', '#06b6d4'),
+				colorInfoActive: getCol(colors.secondaryCyan700, '#0e7490', '#67e8f9'),
+				colorInfoTextHover: getCol(colors.secondaryCyan500, '#06b6d4', '#06b6d4'),
+				colorInfoText: getCol(colors.secondaryCyan600, '#0891b2', '#22d3ee'),
+				colorInfoTextActive: getCol(colors.secondaryCyan700, '#0e7490', '#67e8f9'),
 
-      // Text Colors - Using Gray scale
-      colorText: colors.primaryGray800.value || '#1f2937',
-      colorTextSecondary: colors.primaryGray600.value || '#4b5563',
-      colorTextTertiary: colors.primaryGray500.value || '#6b7280',
-      colorTextQuaternary: colors.primaryGray400.value || '#9ca3af',
-      colorTextDescription: colors.primaryGray500.value || '#6b7280',
-      colorTextLabel: colors.primaryGray700.value || '#374151',
-      colorTextHeading: colors.primaryGray900.value || '#111827',
-      colorTextDisabled: colors.primaryGray400.value || '#9ca3af',
-      colorTextPlaceholder: colors.primaryGray400.value || '#9ca3af',
+				// Link Colors
+				colorLink: getCol(colors.primaryBlue600, '#2563eb', '#60a5fa'),
+				colorLinkHover: getCol(colors.primaryBlue500, '#3b82f6', '#3b82f6'),
+				colorLinkActive: getCol(colors.primaryBlue700, '#1d4ed8', '#93c5fd'),
 
-      // Background Colors
-      colorBgLayout: colors.primaryGray50.value || '#f9fafb',
-      colorBgContainer: colors.primaryWhite.value || '#ffffff',
-      colorBgElevated: colors.primaryWhite.value || '#ffffff',
-      colorBgSpotlight: colors.primaryWhite.value || '#ffffff',
+				// Text Colors - Using Gray scale
+				colorText: getCol(colors.primaryGray800, '#1f2937', '#e5e7eb'),
+				colorTextSecondary: getCol(colors.primaryGray600, '#4b5563', '#9ca3af'),
+				colorTextTertiary: getCol(colors.primaryGray500, '#6b7280', '#6b7280'),
+				colorTextQuaternary: getCol(colors.primaryGray400, '#9ca3af', '#4b5563'),
+				colorTextDescription: getCol(colors.primaryGray500, '#6b7280', '#6b7280'),
+				colorTextLabel: getCol(colors.primaryGray700, '#374151', '#d1d5db'),
+				colorTextHeading: getCol(colors.primaryGray900, '#111827', '#f3f4f6'),
+				colorTextDisabled: getCol(colors.primaryGray400, '#9ca3af', '#4b5563'),
+				colorTextPlaceholder: getCol(colors.primaryGray400, '#9ca3af', '#4b5563'),
 
-      // Border Colors
-      colorBorder: colors.primaryGray200.value || '#e5e7eb',
-      colorBorderSecondary: colors.primaryGray100.value || '#f3f4f6',
-      colorBorderBg: colors.primaryGray100.value || '#f3f4f6',
+				// Background Colors
+				colorBgLayout: getCol(colors.primaryGray50, '#f9fafb', '#030712'),
+				colorBgContainer: getCol(colors.primaryWhite, '#ffffff', '#0a0a0a'),
+				colorBgElevated: getCol(colors.primaryWhite, '#ffffff', '#0a0a0a'),
+				colorBgSpotlight: getCol(colors.primaryWhite, '#ffffff', '#0a0a0a'),
 
-      // Border Radius - Matching project border radius tokens
-      borderRadius: 4,
-      borderRadiusLG: 8,
-      borderRadiusSM: 2,
-      borderRadiusXS: 2,
+				// Border Colors
+				colorBorder: getCol(colors.primaryGray200, '#e5e7eb', '#1f2937'),
+				colorBorderSecondary: getCol(colors.primaryGray100, '#f3f4f6', '#111827'),
+				colorBorderBg: getCol(colors.primaryGray100, '#f3f4f6', '#111827'),
 
-      // Typography - Matching project font sizes
-      fontSize: 14,
-      fontSizeSM: 12,
-      fontSizeLG: 16,
-      fontSizeXL: 20,
-      fontSizeHeading1: 48,
-      fontSizeHeading2: 36,
-      fontSizeHeading3: 30,
-      fontSizeHeading4: 24,
-      fontSizeHeading5: 20,
+				// Border Radius - Matching project border radius tokens
+				borderRadius: 4,
+				borderRadiusLG: 8,
+				borderRadiusSM: 2,
+				borderRadiusXS: 2,
 
-      // Font Weight
-      fontWeightStrong: 600,
+				// Typography - Matching project font sizes
+				fontSize: 14,
+				fontSizeSM: 12,
+				fontSizeLG: 16,
+				fontSizeXL: 20,
+				fontSizeHeading1: 48,
+				fontSizeHeading2: 36,
+				fontSizeHeading3: 30,
+				fontSizeHeading4: 24,
+				fontSizeHeading5: 20,
 
-      // Line Heights
-      lineHeight: 1.5714,
-      lineHeightLG: 1.5,
-      lineHeightSM: 1.66,
-      lineHeightHeading1: 1.2,
-      lineHeightHeading2: 1.3,
-      lineHeightHeading3: 1.3,
-      lineHeightHeading4: 1.4,
-      lineHeightHeading5: 1.5,
+				// Font Weight
+				fontWeightStrong: 600,
 
-      // Spacing
-      padding: 16,
-      paddingSM: 12,
-      paddingLG: 24,
-      paddingXL: 32,
-      paddingXS: 8,
-      paddingXXS: 4,
+				// Line Heights
+				lineHeight: 1.5714,
+				lineHeightLG: 1.5,
+				lineHeightSM: 1.66,
+				lineHeightHeading1: 1.2,
+				lineHeightHeading2: 1.3,
+				lineHeightHeading3: 1.3,
+				lineHeightHeading4: 1.4,
+				lineHeightHeading5: 1.5,
 
-      margin: 16,
-      marginSM: 12,
-      marginLG: 24,
-      marginXL: 32,
-      marginXS: 8,
-      marginXXS: 4,
+				// Spacing
+				padding: 16,
+				paddingSM: 12,
+				paddingLG: 24,
+				paddingXL: 32,
+				paddingXS: 8,
+				paddingXXS: 4,
 
-      // Control Heights
-      controlHeight: 32,
-      controlHeightLG: 40,
-      controlHeightSM: 24,
-      controlHeightXS: 16,
+				margin: 16,
+				marginSM: 12,
+				marginLG: 24,
+				marginXL: 32,
+				marginXS: 8,
+				marginXXS: 4,
 
-      // Motion
-      motionUnit: 0.1,
-      motionBase: 0,
-      motionEaseInOut: 'cubic-bezier(0.645, 0.045, 0.355, 1)',
-      motionEaseOut: 'cubic-bezier(0.215, 0.61, 0.355, 1)',
+				// Control Heights
+				controlHeight: 32,
+				controlHeightLG: 40,
+				controlHeightSM: 24,
+				controlHeightXS: 16,
 
-      // Z-Index
-      zIndexBase: 0,
-      zIndexPopupBase: 1000,
-    },
+				// Motion
+				motionUnit: 0.1,
+				motionBase: 0,
+				motionEaseInOut: 'cubic-bezier(0.645, 0.045, 0.355, 1)',
+				motionEaseOut: 'cubic-bezier(0.215, 0.61, 0.355, 1)',
 
-    // Component-specific customizations (optional)
-    components: {
-      Button: {
-        borderRadius: 4,
-      },
-      Input: {
-        borderRadius: 4,
-      },
-      Select: {
-        borderRadius: 4,
-      },
-      Card: {
-        borderRadiusLG: 8,
-      },
-      Modal: {
-        borderRadiusLG: 8,
-      },
-    },
-  }));
+				// Z-Index
+				zIndexBase: 0,
+				zIndexPopupBase: 1000,
+			},
 
-  return antdTheme;
+			// Component-specific customizations (optional)
+			components: {
+				Button: {
+					borderRadius: 4,
+				},
+				Input: {
+					borderRadius: 4,
+				},
+				Select: {
+					borderRadius: 4,
+				},
+				Card: {
+					borderRadiusLG: 8,
+				},
+				Modal: {
+					borderRadiusLG: 8,
+				},
+			},
+		};
+	});
+
+	// With hashed:false, remount when light/dark switches to clear style cache
+	const themeProviderKey = computed(() => (isDark.value ? 'dark' : 'light'));
+
+	return { antdTheme, themeProviderKey };
 }

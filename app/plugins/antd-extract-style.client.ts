@@ -15,12 +15,12 @@
  */
 
 export default defineNuxtPlugin(() => {
-  // This plugin is client-only
-  if (import.meta.server) return;
+	// This plugin is client-only
+	if (import.meta.server) return;
 
-  console.log('[Ant Design Vue] SSR style extraction plugin loaded (client-side)');
+	console.log('[Ant Design Vue] SSR style extraction plugin loaded (client-side)');
 
-  // The actual style extraction happens automatically through Ant Design Vue's
-  // CSS-in-JS system when components are rendered with different themes.
-  // We just need to ensure both theme algorithms are available.
+	// The actual style extraction happens automatically through Ant Design Vue's
+	// CSS-in-JS system when components are rendered with different themes.
+	// We just need to ensure both theme algorithms are available.
 });

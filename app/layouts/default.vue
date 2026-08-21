@@ -1,17 +1,20 @@
 <template>
-  <a-layout>
-    <LayoutNavbar />
-    <a-layout-content style="padding: 0 50px">
-      <div :style="{ background: '#fff', padding: '24px', minHeight: '280px' }">
-        <slot />
-      </div>
-    </a-layout-content>
-    <a-layout-footer style="text-align: center">
-      Ant Design ©2018 Created by Ant UED
-    </a-layout-footer>
-  </a-layout>
+	<a-layout>
+		<LayoutNavbar />
+		<a-layout-content :class="route.meta.bgClass||''">
+			<div class="text-gray-900 min-h-72 main-background">
+				<div class="container mx-auto max-w-[1280px]">
+					<slot></slot>
+				</div>
+			</div>
+		</a-layout-content>
+		<LayoutFooter />
+	</a-layout>
 </template>
+
 <script lang="ts" setup>
 import { ref } from 'vue';
+
+const route = useRoute()
 const selectedKeys = ref<string[]>(['2']);
 </script>

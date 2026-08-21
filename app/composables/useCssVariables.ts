@@ -8,277 +8,136 @@ import { useDarkMode } from './useDarkMode';
  * SSR-Safe: Returns empty strings during server-side rendering
  * Dark Mode Reactive: Automatically updates when dark mode toggles
  *
- * Implementation:
- * - Uses ref() to store CSS variable values
- * - Watches isDark changes with proper timing (flush: 'post')
- * - Uses nextTick() to wait for DOM updates before reading styles
- * - Read-only (never writes inline styles to element.style)
- * - Lets CSS classes (:root and .dark) control actual values
- *
- * FOUC Fix:
- * - Initializes refs with empty strings to prevent reading stale values
- * - Uses onMounted + nextTick + requestAnimationFrame for proper timing
- * - Ensures .dark class CSS is computed before reading values
- *
- * Usage:
- * ```ts
- * const colors = useCssVariables()
- * console.log(colors.primaryBlue600.value) // '#2563eb' or '#60a5fa' depending on dark mode
- * ```
+ * Optimized:
+ * - Initializes refs immediately on client setup to avoid FOUC and double render.
+ * - Single watcher for all 40+ variables to prevent multiple layout recalculations.
+ * - Avoids multiple computed updates in antdTheme.
  */
 export function useCssVariables() {
-  // Get dark mode state to watch for changes
-  const { isDark } = useDarkMode();
+	// Get dark mode state to watch for changes
+	const { isDark } = useDarkMode();
 
-  // Helper function to read a CSS variable from the DOM
-  const getCssVarValue = (variableName: string): string => {
-    // SSR safety check
-    if (typeof window === 'undefined' || typeof document === 'undefined') {
-      return '';
-    }
+	const variables = {
+		// Primary Colors - Blue Scale
+		primaryBlue50: '--colors-blue-50',
+		primaryBlue100: '--colors-blue-100',
+		primaryBlue200: '--colors-blue-200',
+		primaryBlue300: '--colors-blue-300',
+		primaryBlue400: '--colors-blue-400',
+		primaryBlue500: '--colors-blue-500',
+		primaryBlue600: '--colors-blue-600',
+		primaryBlue700: '--colors-blue-700',
+		primaryBlue800: '--colors-blue-800',
+		primaryBlue900: '--colors-blue-900',
 
-    // Read the current computed value from the DOM
-    // This respects :root and .dark CSS rules
-    return getComputedStyle(document.documentElement).getPropertyValue(variableName).trim();
-  };
+		// Primary Colors - Green Scale
+		primaryGreen50: '--colors-green-50',
+		primaryGreen100: '--colors-green-100',
+		primaryGreen300: '--colors-green-300',
+		primaryGreen400: '--colors-green-400',
+		primaryGreen500: '--colors-green-500',
+		primaryGreen600: '--colors-green-600',
+		primaryGreen700: '--colors-green-700',
 
-  // Helper function to create a reactive CSS variable ref
-  const createCssVarRef = (variableName: string): Ref<string> => {
-    // Initialize with empty string to prevent reading stale values
-    // Values will be populated after CSS is fully computed
-    return ref('');
-  };
+		// Primary Colors - Orange Scale
+		primaryOrange50: '--colors-orange-50',
+		primaryOrange100: '--colors-orange-100',
+		primaryOrange300: '--colors-orange-300',
+		primaryOrange400: '--colors-orange-400',
+		primaryOrange500: '--colors-orange-500',
+		primaryOrange600: '--colors-orange-600',
+		primaryOrange700: '--colors-orange-700',
 
-  // Helper function to update a CSS variable ref
-  const updateCssVarRef = (varRef: Ref<string>, variableName: string): void => {
-    varRef.value = getCssVarValue(variableName);
-  };
+		// Primary Colors - Red Scale
+		primaryRed50: '--colors-red-50',
+		primaryRed100: '--colors-red-100',
+		primaryRed300: '--colors-red-300',
+		primaryRed400: '--colors-red-400',
+		primaryRed500: '--colors-red-500',
+		primaryRed600: '--colors-red-600',
+		primaryRed700: '--colors-red-700',
 
-  // Primary Colors - Blue Scale
-  const primaryBlue50 = createCssVarRef('--colors-primary-blue-50');
-  const primaryBlue100 = createCssVarRef('--colors-primary-blue-100');
-  const primaryBlue200 = createCssVarRef('--colors-primary-blue-200');
-  const primaryBlue300 = createCssVarRef('--colors-primary-blue-300');
-  const primaryBlue400 = createCssVarRef('--colors-primary-blue-400');
-  const primaryBlue500 = createCssVarRef('--colors-primary-blue-500');
-  const primaryBlue600 = createCssVarRef('--colors-primary-blue-600');
-  const primaryBlue700 = createCssVarRef('--colors-primary-blue-700');
-  const primaryBlue800 = createCssVarRef('--colors-primary-blue-800');
-  const primaryBlue900 = createCssVarRef('--colors-primary-blue-900');
+		// Primary Colors - Rose Scale
+		primaryRose50: '--colors-rose-50',
+		primaryRose100: '--colors-rose-100',
+		primaryRose300: '--colors-rose-300',
+		primaryRose400: '--colors-rose-400',
+		primaryRose500: '--colors-rose-500',
+		primaryRose600: '--colors-rose-600',
+		primaryRose700: '--colors-rose-700',
 
-  // Primary Colors - Green Scale
-  const primaryGreen50 = createCssVarRef('--colors-primary-green-50');
-  const primaryGreen100 = createCssVarRef('--colors-primary-green-100');
-  const primaryGreen300 = createCssVarRef('--colors-primary-green-300');
-  const primaryGreen400 = createCssVarRef('--colors-primary-green-400');
-  const primaryGreen500 = createCssVarRef('--colors-primary-green-500');
-  const primaryGreen600 = createCssVarRef('--colors-primary-green-600');
-  const primaryGreen700 = createCssVarRef('--colors-primary-green-700');
+		// Primary Colors - Gray Scale
+		primaryGray50: '--colors-gray-50',
+		primaryGray100: '--colors-gray-100',
+		primaryGray200: '--colors-gray-200',
+		primaryGray400: '--colors-gray-400',
+		primaryGray500: '--colors-gray-500',
+		primaryGray600: '--colors-gray-600',
+		primaryGray700: '--colors-gray-700',
+		primaryGray800: '--colors-gray-800',
+		primaryGray900: '--colors-gray-900',
 
-  // Primary Colors - Orange Scale
-  const primaryOrange50 = createCssVarRef('--colors-primary-orange-50');
-  const primaryOrange100 = createCssVarRef('--colors-primary-orange-100');
-  const primaryOrange300 = createCssVarRef('--colors-primary-orange-300');
-  const primaryOrange400 = createCssVarRef('--colors-primary-orange-400');
-  const primaryOrange500 = createCssVarRef('--colors-primary-orange-500');
-  const primaryOrange600 = createCssVarRef('--colors-primary-orange-600');
-  const primaryOrange700 = createCssVarRef('--colors-primary-orange-700');
+		// Secondary Colors - Cyan Scale
+		secondaryCyan50: '--colors-cyan-50',
+		secondaryCyan100: '--colors-cyan-100',
+		secondaryCyan300: '--colors-cyan-300',
+		secondaryCyan400: '--colors-cyan-400',
+		secondaryCyan500: '--colors-cyan-500',
+		secondaryCyan600: '--colors-cyan-600',
+		secondaryCyan700: '--colors-cyan-700',
 
-  // Primary Colors - Red Scale
-  const primaryRed50 = createCssVarRef('--colors-primary-red-50');
-  const primaryRed100 = createCssVarRef('--colors-primary-red-100');
-  const primaryRed300 = createCssVarRef('--colors-primary-red-300');
-  const primaryRed400 = createCssVarRef('--colors-primary-red-400');
-  const primaryRed500 = createCssVarRef('--colors-primary-red-500');
-  const primaryRed600 = createCssVarRef('--colors-primary-red-600');
-  const primaryRed700 = createCssVarRef('--colors-primary-red-700');
+		// White & Black
+		primaryWhite: '--colors-white',
+		primaryBlack: '--colors-black',
+	};
 
-  // Primary Colors - Gray Scale
-  const primaryGray50 = createCssVarRef('--colors-primary-gray-50');
-  const primaryGray100 = createCssVarRef('--colors-primary-gray-100');
-  const primaryGray200 = createCssVarRef('--colors-primary-gray-200');
-  const primaryGray400 = createCssVarRef('--colors-primary-gray-400');
-  const primaryGray500 = createCssVarRef('--colors-primary-gray-500');
-  const primaryGray600 = createCssVarRef('--colors-primary-gray-600');
-  const primaryGray700 = createCssVarRef('--colors-primary-gray-700');
-  const primaryGray800 = createCssVarRef('--colors-primary-gray-800');
-  const primaryGray900 = createCssVarRef('--colors-primary-gray-900');
+	function readCssVar(name: string): string {
+		if (typeof window === 'undefined' || typeof document === 'undefined') {
+			return '';
+		}
 
-  // Secondary Colors - Cyan Scale
-  const secondaryCyan50 = createCssVarRef('--colors-secondary-cyan-50');
-  const secondaryCyan100 = createCssVarRef('--colors-secondary-cyan-100');
-  const secondaryCyan300 = createCssVarRef('--colors-secondary-cyan-300');
-  const secondaryCyan400 = createCssVarRef('--colors-secondary-cyan-400');
-  const secondaryCyan500 = createCssVarRef('--colors-secondary-cyan-500');
-  const secondaryCyan600 = createCssVarRef('--colors-secondary-cyan-600');
-  const secondaryCyan700 = createCssVarRef('--colors-secondary-cyan-700');
+		return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+	}
 
-  // White & Black
-  const primaryWhite = createCssVarRef('--colors-primary-white');
-  const primaryBlack = createCssVarRef('--colors-primary-black');
+	const isClient = typeof window !== 'undefined';
+	const colors: Record<keyof typeof variables, Ref<string>> = {} as any;
 
-  // Helper function to update all CSS variable refs
-  const updateAllCssVars = () => {
-    // Primary Colors - Blue Scale
-    updateCssVarRef(primaryBlue50, '--colors-primary-blue-50');
-    updateCssVarRef(primaryBlue100, '--colors-primary-blue-100');
-    updateCssVarRef(primaryBlue200, '--colors-primary-blue-200');
-    updateCssVarRef(primaryBlue300, '--colors-primary-blue-300');
-    updateCssVarRef(primaryBlue400, '--colors-primary-blue-400');
-    updateCssVarRef(primaryBlue500, '--colors-primary-blue-500');
-    updateCssVarRef(primaryBlue600, '--colors-primary-blue-600');
-    updateCssVarRef(primaryBlue700, '--colors-primary-blue-700');
-    updateCssVarRef(primaryBlue800, '--colors-primary-blue-800');
-    updateCssVarRef(primaryBlue900, '--colors-primary-blue-900');
+	// Initialize variables: always start with empty string to match SSR and prevent hydration mismatch
+	for (const [key] of Object.entries(variables)) {
+		colors[key as keyof typeof variables] = ref('');
+	}
 
-    // Primary Colors - Green Scale
-    updateCssVarRef(primaryGreen50, '--colors-primary-green-50');
-    updateCssVarRef(primaryGreen100, '--colors-primary-green-100');
-    updateCssVarRef(primaryGreen300, '--colors-primary-green-300');
-    updateCssVarRef(primaryGreen400, '--colors-primary-green-400');
-    updateCssVarRef(primaryGreen500, '--colors-primary-green-500');
-    updateCssVarRef(primaryGreen600, '--colors-primary-green-600');
-    updateCssVarRef(primaryGreen700, '--colors-primary-green-700');
+	// Batched update of all variables to prevent layout thrashing
+	function updateAll() {
+		if (!isClient) return;
 
-    // Primary Colors - Orange Scale
-    updateCssVarRef(primaryOrange50, '--colors-primary-orange-50');
-    updateCssVarRef(primaryOrange100, '--colors-primary-orange-100');
-    updateCssVarRef(primaryOrange300, '--colors-primary-orange-300');
-    updateCssVarRef(primaryOrange400, '--colors-primary-orange-400');
-    updateCssVarRef(primaryOrange500, '--colors-primary-orange-500');
-    updateCssVarRef(primaryOrange600, '--colors-primary-orange-600');
-    updateCssVarRef(primaryOrange700, '--colors-primary-orange-700');
+		// Force the correct theme class on documentElement before reading style properties.
+		// This prevents timing issues where Nuxt's useHead or route transition hooks
+		// temporarily remove or delay applying the '.dark' class on hydration/mount.
+		document.documentElement.classList.toggle('dark', isDark.value);
 
-    // Primary Colors - Red Scale
-    updateCssVarRef(primaryRed50, '--colors-primary-red-50');
-    updateCssVarRef(primaryRed100, '--colors-primary-red-100');
-    updateCssVarRef(primaryRed300, '--colors-primary-red-300');
-    updateCssVarRef(primaryRed400, '--colors-primary-red-400');
-    updateCssVarRef(primaryRed500, '--colors-primary-red-500');
-    updateCssVarRef(primaryRed600, '--colors-primary-red-600');
-    updateCssVarRef(primaryRed700, '--colors-primary-red-700');
+		const style = getComputedStyle(document.documentElement);
+		for (const [key, varName] of Object.entries(variables)) {
+			colors[key as keyof typeof variables].value = style.getPropertyValue(varName).trim();
+		}
+	}
 
-    // Primary Colors - Gray Scale
-    updateCssVarRef(primaryGray50, '--colors-primary-gray-50');
-    updateCssVarRef(primaryGray100, '--colors-primary-gray-100');
-    updateCssVarRef(primaryGray200, '--colors-primary-gray-200');
-    updateCssVarRef(primaryGray400, '--colors-primary-gray-400');
-    updateCssVarRef(primaryGray500, '--colors-primary-gray-500');
-    updateCssVarRef(primaryGray600, '--colors-primary-gray-600');
-    updateCssVarRef(primaryGray700, '--colors-primary-gray-700');
-    updateCssVarRef(primaryGray800, '--colors-primary-gray-800');
-    updateCssVarRef(primaryGray900, '--colors-primary-gray-900');
+	// Watch theme mode switches (just one watcher instead of 40+)
+	watch(
+		() => isDark.value,
+		async () => {
+			await nextTick();
+			updateAll();
+		},
+		{ flush: 'post' }
+	);
 
-    // Secondary Colors - Cyan Scale
-    updateCssVarRef(secondaryCyan50, '--colors-secondary-cyan-50');
-    updateCssVarRef(secondaryCyan100, '--colors-secondary-cyan-100');
-    updateCssVarRef(secondaryCyan300, '--colors-secondary-cyan-300');
-    updateCssVarRef(secondaryCyan400, '--colors-secondary-cyan-400');
-    updateCssVarRef(secondaryCyan500, '--colors-secondary-cyan-500');
-    updateCssVarRef(secondaryCyan600, '--colors-secondary-cyan-600');
-    updateCssVarRef(secondaryCyan700, '--colors-secondary-cyan-700');
+	// Khởi tạo khi mounted
+	onMounted(() => {
+		updateAll();
+	});
 
-    // White & Black
-    updateCssVarRef(primaryWhite, '--colors-primary-white');
-    updateCssVarRef(primaryBlack, '--colors-primary-black');
-  };
-
-  // Initialize CSS variables on mount with proper timing
-  // This ensures .dark class CSS is computed before reading values
-  if (typeof window !== 'undefined') {
-    onMounted(async () => {
-      // Wait for Vue to finish mounting and updating DOM
-      await nextTick();
-
-      // Wait for browser to compute CSS (critical for .dark class styles)
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-
-      // Now read all CSS variables with correct values
-      updateAllCssVars();
-    });
-
-    // Watch for dark mode changes and update all CSS variables
-    // Use flush: 'post' to ensure DOM updates (class changes) happen first
-    watch(
-      isDark,
-      async () => {
-        // Wait for next tick to ensure .dark class has been applied to DOM
-        await nextTick();
-
-        // Wait one more frame to ensure CSS has been computed
-        await new Promise((resolve) => requestAnimationFrame(resolve));
-
-        // Now update all refs with the new computed values
-        updateAllCssVars();
-      },
-      { flush: 'post' } // Run after DOM updates
-    );
-  }
-
-  return {
-    // Primary Colors - Blue
-    primaryBlue50,
-    primaryBlue100,
-    primaryBlue200,
-    primaryBlue300,
-    primaryBlue400,
-    primaryBlue500,
-    primaryBlue600,
-    primaryBlue700,
-    primaryBlue800,
-    primaryBlue900,
-
-    // Primary Colors - Green
-    primaryGreen50,
-    primaryGreen100,
-    primaryGreen300,
-    primaryGreen400,
-    primaryGreen500,
-    primaryGreen600,
-    primaryGreen700,
-
-    // Primary Colors - Orange
-    primaryOrange50,
-    primaryOrange100,
-    primaryOrange300,
-    primaryOrange400,
-    primaryOrange500,
-    primaryOrange600,
-    primaryOrange700,
-
-    // Primary Colors - Red
-    primaryRed50,
-    primaryRed100,
-    primaryRed300,
-    primaryRed400,
-    primaryRed500,
-    primaryRed600,
-    primaryRed700,
-
-    // Primary Colors - Gray
-    primaryGray50,
-    primaryGray100,
-    primaryGray200,
-    primaryGray400,
-    primaryGray500,
-    primaryGray600,
-    primaryGray700,
-    primaryGray800,
-    primaryGray900,
-
-    // Secondary Colors - Cyan
-    secondaryCyan50,
-    secondaryCyan100,
-    secondaryCyan300,
-    secondaryCyan400,
-    secondaryCyan500,
-    secondaryCyan600,
-    secondaryCyan700,
-
-    // Base Colors
-    primaryWhite,
-    primaryBlack,
-  };
+	return colors;
 }
 
 /**

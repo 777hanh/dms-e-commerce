@@ -1,25 +1,22 @@
 <script setup lang="ts">
 import { useAntdTheme } from '~/composables/useAntdTheme';
 
-// Get dark mode state
-// const { isDark } = useDarkMode();
+const { antdTheme, themeProviderKey } = useAntdTheme();
+useDarkMode();
+useFontAwesome();
 
-// Get current theme (returns static lightAntdTheme or darkAntdTheme)
-// No computed overhead - simple boolean check returns pre-defined object
-const currentTheme = useAntdTheme();
-
-// This ensures clean transition between themes
-// const themeKey = computed(() => (isDark.value ? 'dark' : 'light'));
+// Disable CSS-in-JS class hashing so SSR and client produce the same class names.
+// Otherwise token/cache can differ between server and browser and Vue reports hydration mismatch.
+const themeConfig = computed(() => ({
+	...antdTheme.value,
+	hashed: false,
+}));
 </script>
 
 <template>
-  <a-extract-style>
-    <a-config-provider :theme="currentTheme">
-      <NuxtLayout>
-        <NuxtPage />
-      </NuxtLayout>
-    </a-config-provider>
-  </a-extract-style>
+	<a-config-provider :theme="themeConfig" :key="themeProviderKey">
+		<NuxtLayout>
+			<NuxtPage />
+		</NuxtLayout>
+	</a-config-provider>
 </template>
-
-<style scoped lang="scss"></style>
